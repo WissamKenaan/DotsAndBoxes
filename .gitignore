@@ -6,6 +6,7 @@ dotsboxes
 test_board
 test_bot
 test_net
+race_demo
 
 # Debugger / profiler output
 core

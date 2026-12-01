@@ -62,7 +62,23 @@ Why a thread here: reading the network is a blocking call that can happen at any
 | Command | What it checks |
 |---|---|
 | `make test` | runs `test_net` along with the other suites: protocol parsing, real loopback connection (host in a thread, joiner in main), moves both ways, 49-move burst order, disconnect, wrong HELLO, garbage move, move split over two packets |
-| `make helgrind` | Valgrind's thread checker on `test_net`: reports data races and lock misuse |
+| `make drd` | Valgrind's **DRD** thread checker on `test_net`: reports data races and lock misuse (works on Alpine) |
+| `make drd-demo` | runs DRD on `tests/race_demo.c`, a deliberately wrong program (two threads change one variable without a lock). DRD **must** report errors: this proves the checker really works |
+| `make helgrind` | Valgrind's **Helgrind** thread checker on `test_net` (glibc systems only, see below) |
 | `valgrind --leak-check=full ./test_net` | no leaks: every thread, mutex and socket is released |
 
-Results (December 1, 2026, Ubuntu sandbox, glibc): 25/25 checks; 500 repeated runs and 200 parallel runs without a failure; Helgrind 0 errors; Memcheck 0 errors, 0 bytes in use at exit.
+### Results
+
+| Check | Ubuntu 24.04 (glibc) | Alpine 3.24 VM (musl, Valgrind 3.25.1) |
+|---|---|---|
+| `test_net` | 25/25 (also 500 repeated + 200 parallel runs, 0 failures) | 25/25 |
+| Memcheck on `test_net` | 0 errors, 0 bytes in use at exit | 0 errors, 5 allocs / 5 frees, no leaks possible |
+| DRD on `test_net` | 0 errors | 0 errors |
+| DRD on a race program (must fail) | 2 errors ("Conflicting load/store") | 2 errors ("Conflicting load/store") |
+| Helgrind on `test_net` | 0 errors | Valgrind crashes (see below) |
+
+Extra check (Ubuntu): removing the `pthread_mutex_lock`/`unlock` around the inbox push in `receiver_main()` makes DRD report "Conflicting store/load" immediately. The lock is what makes the code correct.
+
+### Helgrind on Alpine
+
+On the Alpine VM, `make helgrind` stops with `Helgrind: hg_main.c:5411 (hg_handle_client_request): Assertion 'found' failed`, an assertion inside Valgrind itself. The same crash happens with a program that only creates and joins one empty thread (no network code, no mutex), so it is an incompatibility between Helgrind and Alpine's musl C library, not a bug in this project. That is why the thread check uses DRD on Alpine, and Helgrind runs on Ubuntu in GitHub Actions (job `ubuntu-helgrind`).

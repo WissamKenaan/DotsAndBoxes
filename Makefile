@@ -5,7 +5,9 @@
 #   make test       build and run unit tests (board + bot + network) + scripted full-game tests
 #   make test-game  check 107 end-to-end game scenarios (requires Python 3)
 #   make valgrind   run a full scripted game under Valgrind
-#   make helgrind   check the network threads for data races (Valgrind Helgrind)
+#   make drd        check the network threads for data races (Valgrind DRD, works on Alpine)
+#   make drd-demo   show DRD catching a race in a deliberately wrong program
+#   make helgrind   same check with Valgrind Helgrind (glibc only: crashes on Alpine/musl)
 #   make install    copy the game to /usr/local/bin (run as root)
 #   make clean      remove all build output
 
@@ -22,6 +24,7 @@ TARGET    = dotsboxes
 TEST_BIN  = test_board
 BOT_TEST_BIN = test_bot
 NET_TEST_BIN = test_net
+RACE_DEMO_BIN = race_demo
 BUILD_DIR = build
 PREFIX    = /usr/local
 
@@ -37,7 +40,7 @@ DEPS      = $(LIB_OBJS:.o=.d) $(MAIN_OBJ:.o=.d) $(TEST_OBJ:.o=.d) $(BOT_TEST_OBJ
 VALGRIND_FLAGS = --leak-check=full --show-leak-kinds=all \
                  --track-origins=yes --error-exitcode=1
 
-.PHONY: all run test test-game valgrind helgrind install clean
+.PHONY: all run test test-game valgrind drd drd-demo helgrind install clean
 
 all: $(TARGET)
 
@@ -83,7 +86,20 @@ test-game: $(TARGET)
 valgrind: $(TARGET)
 	valgrind $(VALGRIND_FLAGS) ./$(TARGET) < tests/inputs/tie_game.txt > /dev/null
 
-# Helgrind: Valgrind's thread checker (data races, lock misuse) on the network tests
+# DRD: Valgrind's thread checker (data races, lock misuse) on the network tests.
+drd: $(NET_TEST_BIN)
+	valgrind --tool=drd --error-exitcode=1 ./$(NET_TEST_BIN) > /dev/null
+
+# Proof that DRD works: this program has a deliberate race, so DRD must
+# report errors. The leading '-' lets make continue after the expected failure.
+drd-demo: $(RACE_DEMO_BIN)
+	-valgrind --tool=drd --error-exitcode=1 ./$(RACE_DEMO_BIN)
+
+$(RACE_DEMO_BIN): tests/race_demo.c
+	$(CC) -std=c99 -g -O0 -pthread -o $@ $<
+
+# Helgrind: same purpose as DRD. Works on glibc (Ubuntu, used in CI);
+# Valgrind 3.25 Helgrind crashes on Alpine (musl) even for an empty thread.
 helgrind: $(NET_TEST_BIN)
 	valgrind --tool=helgrind --error-exitcode=1 ./$(NET_TEST_BIN) > /dev/null
 
@@ -91,6 +107,6 @@ install: $(TARGET)
 	install -m 755 $(TARGET) $(PREFIX)/bin/$(TARGET)
 
 clean:
-	rm -rf $(BUILD_DIR) $(TARGET) $(TEST_BIN) $(BOT_TEST_BIN) $(NET_TEST_BIN)
+	rm -rf $(BUILD_DIR) $(TARGET) $(TEST_BIN) $(BOT_TEST_BIN) $(NET_TEST_BIN) $(RACE_DEMO_BIN)
 
 -include $(DEPS)
