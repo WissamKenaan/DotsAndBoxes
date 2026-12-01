@@ -5,6 +5,7 @@ build/
 dotsboxes
 test_board
 test_bot
+test_net
 
 # Debugger / profiler output
 core
@@ -19,3 +20,6 @@ valgrind-*.log
 .vscode/
 .idea/
 .DS_Store
+
+# Python test cache
+__pycache__/
