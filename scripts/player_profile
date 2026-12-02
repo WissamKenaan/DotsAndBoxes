@@ -9,8 +9,12 @@
 if [ "$(tty)" = "/dev/tty1" ]; then
     clear
     /usr/local/bin/dotsboxes
-    printf '\nPress Enter to start a new game...'
-    read -r _
+    # Completed games already offer Play again inside the C program.
+    # Keep an interrupted game's message visible before init restarts it.
+    if [ "$?" -ne 0 ]; then
+        printf '\nGame interrupted. Press Enter to return to the menu...'
+        read -r _
+    fi
     # Ending the session makes init respawn the login on tty1,
     # which runs this file again -> a fresh game.
     exit 0
