@@ -1,5 +1,5 @@
 /*
- * main.c - Entry point for the two-player / human-versus-bot menu.
+ * main.c - Entry point for the local, bot and network game menu.
  */
 #include "game.h"
 

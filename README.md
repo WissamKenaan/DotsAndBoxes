@@ -20,6 +20,12 @@ the bot. In bot mode you are Player A and the bot is Player B. Invalid menu
 choices are asked again. Ctrl+D at the menu exits successfully; Ctrl+D during
 an unfinished game exits with status 1.
 
+After a completed game in any mode, the executable asks **Play again?**
+Press **Enter** or **Y** to return to the mode menu with a fresh board and
+scores, or **N** to exit. EOF also exits. This works when running
+`./dotsboxes` directly on Ubuntu as well as on Alpine. Network players each
+choose replay, then select host/join again to connect for the next game.
+
 For two machines on the same network, choose `3` on the host (Player A),
 then `4` on the other machine (Player B) and enter the host's IPv4 address.
 The default TCP port is `5555`. Only enter moves on your own turn; capturing
@@ -64,6 +70,7 @@ make test       # 49 board/game + 20 bot + 25 network checks + 9 scripted checks
 make test-game  # 107 end-to-end scenarios; requires python3 (apk add python3)
 python3 tests/test_modes.py  # 38 menu/bot scenarios, including 30 full games
 make test-network # 24 real-process host/join integration scenarios
+make test-replay # replay, exit and reset checks in all four modes
 python3 tests/test_network.py --valgrind # same network paths under Memcheck
 python3 tests/test_network.py --gdb # complete network game with send breakpoints
 make valgrind   # full scripted game under Valgrind (exit code 1 on any error)

@@ -139,6 +139,9 @@ def check_bot_game(seed):
                 raise AssertionError("unexpected EOF during interactive game")
             elif line.startswith("Invalid move:"):
                 assert moves == 0 and sent_invalid, "legal move rejected"
+            elif line.startswith("Play again?"):
+                process.stdin.write("n\n")
+                process.stdin.flush()
         assert process.wait(timeout=5) == 0
         assert (moves, boards, scores, len(owners)) == (49, 50, 49, 20)
         a, b = list(owners.values()).count("A"), list(owners.values()).count("B")
