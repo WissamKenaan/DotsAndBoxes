@@ -13,6 +13,8 @@
 void display_menu(void);
 void display_invalid_choice(void);
 void display_menu_closed(void);
+void display_play_again(void);
+void display_invalid_replay_choice(void);
 
 /* Network setup and interrupted games (no winner is announced on failure). */
 void display_network_host(unsigned short port);

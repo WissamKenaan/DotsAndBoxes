@@ -46,7 +46,8 @@ char game_winner(const Game *game);
  * Shows the mode menu, then runs the interactive game on stdin/stdout.
  * In bot mode the human is A and the bot is B. Network hosts play A,
  * joiners play B. Failed connection setup returns to the menu.
- * Returns 0 on a finished game or EOF at the menu, 1 on interrupted play.
+ * After each finished match, Enter or Y returns to a fresh mode menu;
+ * N or EOF exits. Returns 0 on normal exit, 1 on interrupted play.
  */
 int game_run(void);
 
