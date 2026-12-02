@@ -3,7 +3,7 @@
 The console integration uses Wissam's network module from `ab0d4a2`.
 Loopback tests exercise two game processes on one Linux machine. They do
 not replace the required demonstration on two separate virtual machines.
-The Alpine VM is on Wissam's computer; new Sprint 3 VM screenshots are pending.
+This procedure was performed on 2 December 2026; the results and screenshots are recorded in [SPRINT3_REVIEW.md](SPRINT3_REVIEW.md) and [screenshots/sprint3](screenshots/sprint3/).
 
 ## Prepare both machines
 

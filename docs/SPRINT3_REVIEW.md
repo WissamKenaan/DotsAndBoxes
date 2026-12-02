@@ -60,17 +60,33 @@ strengthen explicit Memcheck and GDB output assertions without altering game cod
 
 ## Two VM demonstration status
 
-**Pending.** The actual Alpine VM is on Wissam's computer. Passing loopback
-tests on two operating systems establishes console integration, but does not
-establish a completed demonstration between two separate VMs or verify the
-new four-choice menu at boot. Follow [SPRINT3_DEMO.md](SPRINT3_DEMO.md), reinstall
-the current binary on both VMs and supply genuine screenshots of both screens
-during the game and at the final score. Sprint 2 screenshots document Sprint 2.
+**Performed on 2 December 2026** on the original Alpine VM and a full clone of
+it (new MAC addresses), both attached to one VirtualBox NAT Network. Both ran
+revision `85ed119` after `git pull`, `make clean`, `make test`,
+`make test-network` (24 of 24 passed on the VM) and `make install`.
+Screenshots are in [screenshots/sprint3](screenshots/sprint3/).
 
-The local Sprint 3 report and slide section include the implementation and
-testing, with the VM evidence marked pending. Student IDs remain in the local
-submission files. Wissam's final network/thread evidence and the two-VM figures
-must be added before claiming the whole Sprint 3 submission is complete.
+| Step | Observation | Screenshot |
+|---|---|---|
+| Boot | Both VMs show the four-choice menu on tty1 without a login prompt | `08a`, `08b` |
+| Addresses | `ip -4 addr`: original 10.0.2.3, clone 10.0.2.4 | `09a`, `09b` |
+| Reachability | `ping -c 3 10.0.2.3` from the clone: 3 of 3 packets, 0% loss | `10` |
+| Host | Clone chooses 3: "Waiting for an opponent on port 5555...", then "Connected. You are Player A." | `11a` |
+| Wrong address | Original chooses 4 with 10.0.2.3 (no game hosted there): "Could not start the network game", back to the menu | `11b` |
+| Join | Original chooses 4 with 10.0.2.4: "Connected. You are Player B." | `11b` |
+| First move | `4 4 4 5` typed on the clone appears on both boards; the original shows Player B's turn | `12a`, `12b` |
+| Disconnect | Ctrl+D on the original ended the connected game | none |
+
+All 49 moves were **not** played between the two VMs in this session.
+Complete network games are covered by `make test-network`, which on the same
+VM played 13 complete games between two real game processes over 127.0.0.1 and
+compared every board and score.
+
+Thread and memory evidence from the VM is in the same folder: `01` (25 network
+unit checks), `02` and `03` (Helgrind crashes on Alpine even for an empty
+thread), `04` (DRD and Memcheck on `test_net`: 0 errors), `05` (`make drd` 0
+errors, `make drd-demo` catching the deliberate race) and `06` (24 network
+scenarios). `13` is the passing GitHub Actions run for `85ed119`.
 
 ## Current limits
 
