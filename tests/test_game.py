@@ -123,7 +123,8 @@ def check_game(label, moves, invalid_inputs=(), trailing_newline=True):
     if finished:
         score_a, score_b = expected_scores[-1]
         winner = "It's a tie!" if score_a == score_b else f"Player {'A' if score_a > score_b else 'B'} wins!"
-        assert lines[-2:] == [f"Game over! Final score: A = {score_a}, B = {score_b}", winner], f"{label}: wrong result"
+        assert lines[-1].startswith("Play again?"), f"{label}: missing replay prompt"
+        assert lines[-4:-2] == [f"Game over! Final score: A = {score_a}, B = {score_b}", winner], f"{label}: wrong result"
     else:
         assert lines[-1] == "Input closed before the game finished. Exiting.", f"{label}: missing EOF message"
         assert "Game over!" not in result.stdout, f"{label}: premature game-over result"

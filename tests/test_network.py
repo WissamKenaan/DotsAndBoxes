@@ -64,7 +64,10 @@ class Peer:
                 return line
             assert time.monotonic() < deadline, f"No expected message: {messages}"
 
-    def finish(self, status):
+    def finish(self, status, answer_replay=True):
+        if status == 0 and answer_replay and not self.process.stdin.closed:
+            self.until("Play again?")
+            self.send("n\n")
         actual = self.process.wait(timeout=TIMEOUT)
         self.reader.join(timeout=TIMEOUT)
         assert not self.reader.is_alive(), "output reader did not finish"
