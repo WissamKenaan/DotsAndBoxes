@@ -18,13 +18,57 @@ void display_menu(void)
     printf("Dots and Boxes\n"
            "1) Two players\n"
            "2) Play against the bot\n"
-           "Choose 1 or 2:\n");
+           "3) Host a network game\n"
+           "4) Join a network game\n"
+           "Choose 1, 2, 3 or 4:\n");
     fflush(stdout);
 }
 
 void display_invalid_choice(void)
 {
-    printf("Invalid choice. Enter 1 or 2.\n");
+    printf("Invalid choice. Enter 1, 2, 3 or 4.\n");
+}
+
+void display_network_host(unsigned short port)
+{
+    printf("Waiting for an opponent on port %u...\n", (unsigned int)port);
+    fflush(stdout);
+}
+
+void display_network_ip_prompt(void)
+{
+    printf("Enter the host IPv4 address:\n");
+    fflush(stdout);
+}
+
+void display_network_error(void)
+{
+    printf("Could not start the network game. Check the IPv4 address and port. Returning to the menu.\n");
+    fflush(stdout);
+}
+
+void display_network_connected(char local_player)
+{
+    printf("Connected. You are Player %c.\n", local_player);
+    fflush(stdout);
+}
+
+void display_network_wait(void)
+{
+    printf("Waiting for the opponent's move...\n");
+    fflush(stdout);
+}
+
+void display_network_disconnected(void)
+{
+    printf("Opponent disconnected. Game ended before completion.\n");
+    fflush(stdout);
+}
+
+void display_network_invalid_move(void)
+{
+    printf("Opponent sent an invalid move. Game ended before completion.\n");
+    fflush(stdout);
 }
 
 void display_menu_closed(void)
