@@ -77,6 +77,17 @@ void display_menu_closed(void)
     fflush(stdout);
 }
 
+void display_play_again(void)
+{
+    printf("\nPlay again? Press Enter or Y to return to the menu, or N to exit:\n");
+    fflush(stdout);
+}
+
+void display_invalid_replay_choice(void)
+{
+    printf("Invalid choice. Press Enter, Y or N.\n");
+}
+
 void display_bot_move(Move move)
 {
     printf("Bot (Player B) plays: %d %d %d %d\n",

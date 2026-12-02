@@ -187,7 +187,8 @@ cleanup:
     return result;
 }
 
-int game_run(void)
+/* completed distinguishes a finished match from EOF at the mode menu. */
+static int run_one_game(int *completed)
 {
     Game game;
     Move move = {0, 0, 0, 0};
@@ -214,7 +215,9 @@ int game_run(void)
             break;
         }
         if (conn != NULL) {
-            return run_network_game(conn, mode == GAME_NET_HOST ? PLAYER_A : PLAYER_B);
+            int result = run_network_game(conn, mode == GAME_NET_HOST ? PLAYER_A : PLAYER_B);
+            *completed = result == 0;
+            return result;
         }
         display_network_error();
     }
@@ -241,5 +244,63 @@ int game_run(void)
     }
 
     display_result(game.score_a, game.score_b);
+    *completed = 1;
     return 0;
+}
+
+/* Read one complete answer. Invalid or overlong answers cannot leak into
+ * the next menu. EOF and N exit; Enter and Y start a fresh mode selection. */
+static int read_play_again(void)
+{
+    char line[128];
+
+    for (;;) {
+        char *answer;
+        char *end;
+
+        display_play_again();
+        if (fgets(line, sizeof line, stdin) == NULL) {
+            return 0;
+        }
+        if (strchr(line, '\n') == NULL && !feof(stdin)) {
+            int ch;
+            do {
+                ch = getchar();
+            } while (ch != '\n' && ch != EOF);
+            display_invalid_replay_choice();
+            continue;
+        }
+        answer = line;
+        while (isspace((unsigned char)*answer)) {
+            answer++;
+        }
+        end = answer + strlen(answer);
+        while (end > answer && isspace((unsigned char)end[-1])) {
+            *--end = '\0';
+        }
+        if (*answer == '\0') {
+            return 1;
+        }
+        if (answer[1] == '\0') {
+            if (*answer == 'y' || *answer == 'Y') {
+                return 1;
+            }
+            if (*answer == 'n' || *answer == 'N') {
+                return 0;
+            }
+        }
+        display_invalid_replay_choice();
+    }
+}
+
+int game_run(void)
+{
+    for (;;) {
+        int completed = 0;
+        int result = run_one_game(&completed);
+
+        if (result != 0 || !completed || !read_play_again()) {
+            return result;
+        }
+    }
 }
