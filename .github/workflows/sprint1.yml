@@ -22,6 +22,7 @@ jobs:
             make test-game
             python3 tests/test_modes.py
             make test-network
+            make test-replay
             python3 tests/test_network.py --valgrind
             python3 tests/test_network.py --gdb
             make valgrind
@@ -53,4 +54,5 @@ jobs:
           make clean
           make test
           make test-network
+          make test-replay
           make helgrind
