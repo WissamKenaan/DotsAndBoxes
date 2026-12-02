@@ -21,6 +21,9 @@ jobs:
             make test
             make test-game
             python3 tests/test_modes.py
+            make test-network
+            python3 tests/test_network.py --valgrind
+            python3 tests/test_network.py --gdb
             make valgrind
             for input in tests/inputs/a_wins_game.txt tests/inputs/b_wins_game.txt tests/inputs/bot_game.txt; do
               valgrind --leak-check=full --track-origins=yes --error-exitcode=99 ./dotsboxes < "$input" > /dev/null
@@ -49,4 +52,5 @@ jobs:
           sudo apt-get install -y valgrind
           make clean
           make test
+          make test-network
           make helgrind
