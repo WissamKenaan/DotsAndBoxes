@@ -69,7 +69,11 @@ class Peer:
         self.reader.join(timeout=TIMEOUT)
         assert not self.reader.is_alive(), "output reader did not finish"
         assert actual == status, (actual, status, self.lines[-20:])
-        return "\n".join(self.lines)
+        transcript = "\n".join(self.lines)
+        if "--valgrind" in sys.argv:
+            assert "ERROR SUMMARY: 0 errors" in transcript, transcript[-2500:]
+            assert "in use at exit: 0 bytes in 0 blocks" in transcript, transcript[-2500:]
+        return transcript
 
     def close(self):
         if self.process.poll() is None:
@@ -131,6 +135,13 @@ def complete_game(label, moves):
                   else f"Player {'A' if scores[-1][0] > scores[-1][1] else 'B'} wins!")
         for role, peer in peers.items():
             transcript = peer.finish(0)
+            if "--gdb" in sys.argv:
+                assert "Breakpoint 1, net_send_move" in transcript, transcript[-2500:]
+                assert "run_network_game" in transcript and "game_run" in transcript
+                print(f"GDB Player {role} evidence:")
+                for line in peer.lines:
+                    if "Breakpoint 1," in line or line.startswith(("$1 =", "#")):
+                        print(line)
             assert expected_score in transcript and winner in transcript, (label, role)
             assert transcript.count("Game over!") == 1
             assert "Opponent disconnected" not in transcript
@@ -258,6 +269,8 @@ def main():
     ]:
         bad_remote(label, messages)
     print(f"All {count + 11} network integration scenarios passed.")
+    if "--valgrind" in sys.argv:
+        print("All game processes reported 0 Memcheck errors and 0 bytes in use at exit.")
 
 
 if __name__ == "__main__":
