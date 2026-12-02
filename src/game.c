@@ -9,6 +9,7 @@
 #include "bot.h"
 #include "display.h"
 #include "input.h"
+#include "net.h"
 
 /* A complete line is consumed for each choice, including invalid long lines. */
 static GameMode read_game_mode(void)
@@ -36,7 +37,7 @@ static GameMode read_game_mode(void)
         while (isspace((unsigned char)*end)) {
             end++;
         }
-        if ((choice == GAME_TWO_PLAYERS || choice == GAME_VS_BOT) && *end == '\0') {
+        if (choice >= GAME_TWO_PLAYERS && choice <= GAME_NET_JOIN && *end == '\0') {
             return (GameMode)choice;
         }
         display_invalid_choice();
@@ -117,11 +118,106 @@ static int read_legal_move(const Game *game, Move *move)
     }
 }
 
+/* Consume one IP line, draining an overlong line before returning to the menu.
+ * Returns 0 on EOF, -1 for an invalid line, 1 for a complete address. */
+static int read_host_ip(char *ip, int size)
+{
+    char *newline;
+
+    display_network_ip_prompt();
+    if (fgets(ip, size, stdin) == NULL) {
+        return 0;
+    }
+    newline = strchr(ip, '\n');
+    if (newline == NULL && !feof(stdin)) {
+        int ch;
+        do {
+            ch = getchar();
+        } while (ch != '\n' && ch != EOF);
+        return -1;
+    }
+    ip[strcspn(ip, "\r\n")] = '\0';
+    return 1;
+}
+
+/* Both peers apply the same validated moves through the existing rules.
+ * The connection has one owner and a single cleanup point on every exit. */
+static int run_network_game(NetConn *conn, char local_player)
+{
+    Game game;
+    int result = 1;
+
+    game_init(&game);
+    display_network_connected(local_player);
+    display_board(&game.board);
+    display_scores(game.score_a, game.score_b);
+    while (!game_is_over(&game)) {
+        Move move;
+
+        if (game.current_player == local_player) {
+            if (!read_legal_move(&game, &move)) {
+                display_input_closed();
+                goto cleanup;
+            }
+            game_play_move(&game, move);
+            if (net_send_move(conn, move) != NET_OK) {
+                display_network_disconnected();
+                goto cleanup;
+            }
+        } else {
+            display_network_wait();
+            if (net_receive_move(conn, &move) != NET_OK) {
+                display_network_disconnected();
+                goto cleanup;
+            }
+            if (board_validate_move(&game.board, move) != MOVE_OK) {
+                display_network_invalid_move();
+                goto cleanup;
+            }
+            game_play_move(&game, move);
+        }
+        display_board(&game.board);
+        display_scores(game.score_a, game.score_b);
+    }
+    display_result(game.score_a, game.score_b);
+    result = 0;
+
+cleanup:
+    net_close(conn);
+    return result;
+}
+
 int game_run(void)
 {
     Game game;
     Move move = {0, 0, 0, 0};
-    GameMode mode = read_game_mode();
+    GameMode mode;
+
+    /* Failed setup returns to the mode menu without starting a partial game. */
+    for (;;) {
+        NetConn *conn;
+        char ip[128];
+        int ip_status;
+
+        mode = read_game_mode();
+        if (mode == GAME_NET_HOST) {
+            display_network_host(NET_DEFAULT_PORT);
+            conn = net_host(NET_DEFAULT_PORT);
+        } else if (mode == GAME_NET_JOIN) {
+            ip_status = read_host_ip(ip, (int)sizeof ip);
+            if (ip_status == 0) {
+                display_menu_closed();
+                return 0;
+            }
+            conn = ip_status > 0 ? net_join(ip, NET_DEFAULT_PORT) : NULL;
+        } else {
+            break;
+        }
+        if (conn != NULL) {
+            return run_network_game(conn, mode == GAME_NET_HOST ? PLAYER_A : PLAYER_B);
+        }
+        display_network_error();
+    }
 
     if (mode == GAME_EXIT) {
         display_menu_closed();

@@ -12,7 +12,9 @@
 typedef enum {
     GAME_EXIT = 0,
     GAME_TWO_PLAYERS = 1,
-    GAME_VS_BOT = 2
+    GAME_VS_BOT = 2,
+    GAME_NET_HOST = 3,
+    GAME_NET_JOIN = 4
 } GameMode;
 
 typedef struct {
@@ -42,8 +44,9 @@ char game_winner(const Game *game);
 
 /*
  * Shows the mode menu, then runs the interactive game on stdin/stdout.
- * In bot mode the human is A and the bot is B.
- * Returns 0 on a finished game or EOF at the menu, 1 on EOF during play.
+ * In bot mode the human is A and the bot is B. Network hosts play A,
+ * joiners play B. Failed connection setup returns to the menu.
+ * Returns 0 on a finished game or EOF at the menu, 1 on interrupted play.
  */
 int game_run(void);
 

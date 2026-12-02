@@ -1,6 +1,6 @@
-# Dots and Boxes — CMPS 241 Course Project (Sprints 1–2)
+# Dots and Boxes — CMPS 241 Course Project (Sprints 1–3)
 
-A console-based Dots and Boxes game written in C, with two-player and human-vs-bot modes, built to run on
+A console-based Dots and Boxes game written in C, with local two-player, human-vs-bot and TCP network modes, built to run on
 Alpine Linux inside a virtual machine and to start automatically at boot.
 
 ## Game rules (Sprint 1)
@@ -19,6 +19,15 @@ Choose `1` at the start menu for two human players, or `2` to play against
 the bot. In bot mode you are Player A and the bot is Player B. Invalid menu
 choices are asked again. Ctrl+D at the menu exits successfully; Ctrl+D during
 an unfinished game exits with status 1.
+
+For two machines on the same network, choose `3` on the host (Player A),
+then `4` on the other machine (Player B) and enter the host's IPv4 address.
+The default TCP port is `5555`. Only enter moves on your own turn; capturing
+a box gives another turn in network mode too. Connection setup failures
+return to the menu. A disconnected opponent or invalid remote move ends
+an unfinished game with status 1, without announcing a winner.
+See [network architecture](docs/NETWORK.md) and the
+[two-VM demo procedure](docs/SPRINT3_DEMO.md).
 
 Type four numbers: `row1 col1 row2 col2`, then press Enter.
 
@@ -51,9 +60,12 @@ make            # builds ./dotsboxes
 ## Testing and debugging
 
 ```sh
-make test       # 49 board/game checks + 20 bot checks + 9 scripted checks
+make test       # 49 board/game + 20 bot + 25 network checks + 9 scripted checks
 make test-game  # 107 end-to-end scenarios; requires python3 (apk add python3)
 python3 tests/test_modes.py  # 38 menu/bot scenarios, including 30 full games
+make test-network # 24 real-process host/join integration scenarios
+python3 tests/test_network.py --valgrind # same network paths under Memcheck
+python3 tests/test_network.py --gdb # complete network game with send breakpoints
 make valgrind   # full scripted game under Valgrind (exit code 1 on any error)
 ```
 

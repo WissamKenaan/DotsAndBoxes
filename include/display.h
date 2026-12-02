@@ -14,6 +14,15 @@ void display_menu(void);
 void display_invalid_choice(void);
 void display_menu_closed(void);
 
+/* Network setup and interrupted games (no winner is announced on failure). */
+void display_network_host(unsigned short port);
+void display_network_ip_prompt(void);
+void display_network_error(void);
+void display_network_connected(char local_player);
+void display_network_wait(void);
+void display_network_disconnected(void);
+void display_network_invalid_move(void);
+
 /* Announces the bot's move before the usual score and board update. */
 void display_bot_move(Move move);
 

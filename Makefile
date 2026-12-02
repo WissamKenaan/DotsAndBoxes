@@ -40,7 +40,7 @@ DEPS      = $(LIB_OBJS:.o=.d) $(MAIN_OBJ:.o=.d) $(TEST_OBJ:.o=.d) $(BOT_TEST_OBJ
 VALGRIND_FLAGS = --leak-check=full --show-leak-kinds=all \
                  --track-origins=yes --error-exitcode=1
 
-.PHONY: all run test test-game valgrind drd drd-demo helgrind install clean
+.PHONY: all run test test-game test-network valgrind drd drd-demo helgrind install clean
 
 all: $(TARGET)
 
@@ -82,6 +82,10 @@ test: $(TARGET) $(TEST_BIN) $(BOT_TEST_BIN) $(NET_TEST_BIN)
 
 test-game: $(TARGET)
 	$(PYTHON) tests/test_game.py
+
+# Real host/join console processes: complete games and interrupted connections.
+test-network: $(TARGET)
+	$(PYTHON) tests/test_network.py
 
 valgrind: $(TARGET)
 	valgrind $(VALGRIND_FLAGS) ./$(TARGET) < tests/inputs/tie_game.txt > /dev/null

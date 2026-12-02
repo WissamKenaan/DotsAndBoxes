@@ -13,7 +13,7 @@ def check_menu():
     tie = (ROOT / "tests/inputs/tie_game.txt").read_text().splitlines()[1:]
     scenarios = [
         ("menu EOF", "", 0, 0, "Input closed at the menu. Exiting."),
-        ("invalid choices", "\nhello\n0\n3\n1 2\n2junk\n" + "9" * 200 + "\n", 0, 7,
+        ("invalid choices", "\nhello\n0\n5\n1 2\n2junk\n" + "9" * 200 + "\n", 0, 7,
          "Input closed at the menu. Exiting."),
         ("two players EOF", "1\n", 1, 0, "Input closed before the game finished."),
         ("bot mode EOF", "2\n", 1, 0, "Input closed before the game finished."),
